@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Финансовый трекер</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📝 Регистрация</h1>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="username">Логин (мин. 3 символа)</label>
+                    <input type="text" id="username" required minlength="3" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль (мин. 4 символа)</label>
+                    <input type="password" id="password" required minlength="4" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-success">Зарегистрироваться</button>
+            </form>
+            <div id="error" class="error"></div>
+            <div id="success" class="success"></div>
+            <p class="mt-20">Уже есть аккаунт? <a href="/login">Вход</a></p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error');
+            const successDiv = document.getElementById('success');
+            
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+            
+            if (username.length < 3) {
+                errorDiv.textContent = 'Логин должен быть минимум 3 символа';
+                return;
+            }
+            
+            if (password.length < 4) {
+                errorDiv.textContent = 'Пароль должен быть минимум 4 символа';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    successDiv.textContent = 'Регистрация успешна! Перенаправление на вход...';
+                    successDiv.style.color = '#28a745';
+                    
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1500);
+                } else {
+                    errorDiv.textContent = data.detail || 'Ошибка регистрации';
+                    errorDiv.style.color = '#dc3545';
+                }
+            } catch (err) {
+                errorDiv.textContent = 'Ошибка соединения с сервером';
+                errorDiv.style.color = '#dc3545';
+                console.error('Register error:', err);
+            }
+        });
+    </script>
+</body>
+</html>
